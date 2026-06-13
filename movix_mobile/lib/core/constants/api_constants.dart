@@ -1,0 +1,36 @@
+import 'package:flutter/foundation.dart';
+
+class ApiConstants {
+  const ApiConstants._();
+
+  static const _baseUrlOverride = String.fromEnvironment('MOVIX_API_BASE_URL');
+
+  static String get ci4BaseUrl {
+    if (_baseUrlOverride.isNotEmpty) return _baseUrlOverride;
+    if (kIsWeb) return 'http://localhost/pweb/ci4/public';
+
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.android => 'http://10.0.2.2/pweb/ci4/public',
+      _ => 'http://localhost/pweb/ci4/public',
+    };
+  }
+
+  static const moviesEndpoint = '/api/movies';
+  static const favoritesBox = 'movix_favorites';
+  static const recentSearchesBox = 'movix_recent_searches';
+  static const playbackBox = 'movix_playback_positions';
+
+  static String posterUrl(String path) {
+    if (path.startsWith('http') || path.startsWith('assets/')) return path;
+    return '$ci4BaseUrl/uploads/posters/$path';
+  }
+
+  static String archiveEmbedUrl(String identifier) {
+    if (identifier.startsWith('http')) return identifier;
+    return 'https://archive.org/embed/$identifier';
+  }
+
+  static String archiveMetadataUrl(String identifier) {
+    return 'https://archive.org/metadata/$identifier';
+  }
+}

@@ -1,0 +1,47 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+
+import '../../core/constants/app_assets.dart';
+import '../../core/theme/app_colors.dart';
+
+class MovixImage extends StatelessWidget {
+  const MovixImage({
+    super.key,
+    required this.path,
+    this.fit = BoxFit.cover,
+    this.width,
+    this.height,
+    this.borderRadius,
+  });
+
+  final String path;
+  final BoxFit fit;
+  final double? width;
+  final double? height;
+  final BorderRadius? borderRadius;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = path.startsWith('http')
+        ? CachedNetworkImage(
+            imageUrl: path,
+            width: width,
+            height: height,
+            fit: fit,
+            placeholder: (_, _) => const ColoredBox(color: AppColors.card),
+            errorWidget: (_, _, _) =>
+                Image.asset(AppAssets.placeholder, fit: fit),
+          )
+        : Image.asset(
+            path.isEmpty ? AppAssets.placeholder : path,
+            width: width,
+            height: height,
+            fit: fit,
+            errorBuilder: (_, _, _) =>
+                Image.asset(AppAssets.placeholder, fit: fit),
+          );
+
+    if (borderRadius == null) return child;
+    return ClipRRect(borderRadius: borderRadius!, child: child);
+  }
+}
