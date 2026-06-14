@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 class MovieFormData {
   const MovieFormData({
     required this.title,
@@ -8,6 +10,8 @@ class MovieFormData {
     required this.posterPath,
     required this.rating,
     this.posterFilePath,
+    this.posterFileName,
+    this.posterFileBytes,
   });
 
   final String title;
@@ -18,6 +22,13 @@ class MovieFormData {
   final String posterPath;
   final double rating;
   final String? posterFilePath;
+  final String? posterFileName;
+  final Uint8List? posterFileBytes;
+
+  bool get hasPosterFile {
+    return (posterFilePath != null && posterFilePath!.isNotEmpty) ||
+        (posterFileBytes != null && posterFileBytes!.isNotEmpty);
+  }
 
   Map<String, dynamic> toJson() {
     return {

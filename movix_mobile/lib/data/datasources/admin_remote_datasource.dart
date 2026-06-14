@@ -82,13 +82,26 @@ class AdminRemoteDataSource {
   }
 
   Future<Object> _movieRequestData(MovieFormData form) async {
-    if (form.posterFilePath == null || form.posterFilePath!.isEmpty) {
+    if (!form.hasPosterFile) {
       return form.toJson();
     }
 
     final data = FormData.fromMap(form.toJson());
+    final fileName = form.posterFileName ?? form.posterPath;
+    final bytes = form.posterFileBytes;
+
+    if (bytes != null && bytes.isNotEmpty) {
+      data.files.add(
+        MapEntry('poster', MultipartFile.fromBytes(bytes, filename: fileName)),
+      );
+      return data;
+    }
+
     data.files.add(
-      MapEntry('poster', await MultipartFile.fromFile(form.posterFilePath!)),
+      MapEntry(
+        'poster',
+        await MultipartFile.fromFile(form.posterFilePath!, filename: fileName),
+      ),
     );
     return data;
   }

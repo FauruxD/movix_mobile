@@ -21,8 +21,28 @@ class ApiConstants {
   static const playbackBox = 'movix_playback_positions';
 
   static String posterUrl(String path) {
-    if (path.startsWith('http') || path.startsWith('assets/')) return path;
-    return '$ci4BaseUrl/uploads/posters/$path';
+    final trimmed = path.trim().replaceAll('\\', '/');
+
+    if (trimmed.isEmpty ||
+        trimmed.startsWith('http') ||
+        trimmed.startsWith('assets/')) {
+      return trimmed;
+    }
+
+    final normalized = trimmed.startsWith('/') ? trimmed.substring(1) : trimmed;
+
+    const uploadsPrefix = 'uploads/posters/';
+    if (normalized.startsWith(uploadsPrefix)) {
+      return '$ci4BaseUrl/$normalized';
+    }
+
+    final marker = '/$uploadsPrefix';
+    final markerIndex = normalized.indexOf(marker);
+    if (markerIndex >= 0) {
+      return '$ci4BaseUrl/${normalized.substring(markerIndex + 1)}';
+    }
+
+    return '$ci4BaseUrl/$uploadsPrefix$normalized';
   }
 
   static String archiveEmbedUrl(String identifier) {

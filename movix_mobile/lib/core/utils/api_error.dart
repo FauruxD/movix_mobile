@@ -5,6 +5,11 @@ String apiErrorMessage(Object error) {
     final data = error.response?.data;
 
     if (data is Map && data['message'] != null) {
+      final details = _formatValidationErrors(data['errors']);
+      if (details.isNotEmpty) {
+        return '${data['message']}\n$details';
+      }
+
       return '${data['message']}';
     }
 
@@ -19,4 +24,19 @@ String apiErrorMessage(Object error) {
   }
 
   return '$error';
+}
+
+String _formatValidationErrors(Object? errors) {
+  if (errors is! Map || errors.isEmpty) return '';
+
+  return errors.entries
+      .map((entry) {
+        final value = entry.value;
+        if (value is Iterable) {
+          return value.map((item) => '$item').join(', ');
+        }
+        return '$value';
+      })
+      .where((item) => item.trim().isNotEmpty)
+      .join('\n');
 }

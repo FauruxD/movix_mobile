@@ -22,9 +22,10 @@ class MovixImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = path.startsWith('http')
+    final imagePath = path.trim();
+    final child = imagePath.startsWith('http')
         ? CachedNetworkImage(
-            imageUrl: path,
+            imageUrl: imagePath,
             width: width,
             height: height,
             fit: fit,
@@ -33,7 +34,7 @@ class MovixImage extends StatelessWidget {
                 Image.asset(AppAssets.placeholder, fit: fit),
           )
         : Image.asset(
-            path.isEmpty ? AppAssets.placeholder : path,
+            imagePath.isEmpty ? AppAssets.placeholder : imagePath,
             width: width,
             height: height,
             fit: fit,

@@ -649,6 +649,8 @@ class _MovieFormDialogState extends ConsumerState<MovieFormDialog> {
   late final TextEditingController _posterPath;
   late final TextEditingController _videoPath;
   String? _posterFilePath;
+  String? _posterFileName;
+  XFile? _posterFile;
 
   @override
   void initState() {
@@ -797,6 +799,8 @@ class _MovieFormDialogState extends ConsumerState<MovieFormDialog> {
     if (image == null) return;
     setState(() {
       _posterFilePath = image.path;
+      _posterFileName = image.name;
+      _posterFile = image;
       _posterPath.text = image.name;
     });
   }
@@ -815,6 +819,8 @@ class _MovieFormDialogState extends ConsumerState<MovieFormDialog> {
           : _posterPath.text.trim(),
       rating: double.tryParse(_rating.text.trim().replaceAll(',', '.')) ?? 0,
       posterFilePath: _posterFilePath,
+      posterFileName: _posterFileName,
+      posterFileBytes: await _posterFile?.readAsBytes(),
     );
 
     final notifier = ref.read(adminActionsProvider.notifier);
